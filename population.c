@@ -1,33 +1,38 @@
-#include <cs50.h>
 #include <stdio.h>
+#include <cs50.h>
 
 int main(void)
 {
-    // TODO: Prompt for start size
-int start,end,years = 0;
- do   // TODO: Prompt for end size
-{    // TODO: Calculate number of years until we reach threshold
-printf("Enter starting population size (minimum9): ")
-scanf("%%d",&start);  // TODO: Print number of years
+    // Prompt the user for the starting population size
+    int startSize;
+    do
+    {
+        startSize = get_int("Start size: ");
+    }
+    while (startSize < 9);
+
+    // Prompt the user for the ending population size
+    int endSize;
+    do
+    {
+        endSize = get_int("End size: ");
+    }
+    while (endSize < startSize);
+
+    // Calculate the number of years required for the population to reach the target size
+    int years = 0;
+    int population = startSize;
+
+    while (population < endSize)
+    {
+        population = population + (population / 3) - (population / 4);
+        years++;
+    }
+
+    // Print the number of years
+    printf("Years: %i\n", years);
+
+    return 0;
 }
-while(start < 9);
 
 
-do
-{
-    printf("Enter ending population size (minimum %d):",start);
-    scanf("%d",&end)
-}
-while (end < start);
-
-
-while (start < end)
-{
-  start = start + start /3 - start / 4;
-  years++;
-}
-
-
-printf("Years: %d\n",years);
-return 0;
-}
