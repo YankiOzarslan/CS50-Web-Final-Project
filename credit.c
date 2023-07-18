@@ -1,65 +1,87 @@
+#include <cs50.h>
 #include <stdio.h>
-#include <stdbool.h>
+#include <math.h>
 
-bool is_valid_credit_card(long long number) {
-    // Convert the credit card number to a string for easier manipulation
-    char num_str[20]; // Assuming the credit card number will not exceed 19 digits
-    sprintf(num_str, "%lld", number);
+long long cardNumber = 0; // This variable is global as it will likely be used in other areas of a larger program.
 
-    // Check if the number is the correct length for a credit card
-    int len = 0;
-    for (int i = 0; num_str[i] != '\0'; i++) {
-        len++;
+int main(void){
+
+    do {
+
+        printf("Beep Boop. Enter your credit card number here: ");
+        cardNumber = get_long_long();
+
+    }while(cardNumber <= 0);
+
+    long long cardLength = floor(log10(llabs(cardNumber))) + 1;
+
+    long long cardDigits[cardLength];
+
+    //create an array of long long (still unsure why array needs to be long long) and fill with the cardNumber digits
+    for (int i = (cardLength - 1); i >= 0; i--){
+
+        cardDigits[i] = cardNumber % 10;
+        cardNumber = floor(cardNumber / 10);
+
     }
-    if (!(len >= 13 && len <= 16)) {
-        return false;
+
+    //implement Luhn's algorithm first
+
+    //multiply every other digit starting at second-to-last by two and store in an array
+    long long doubleDigit[cardLength];
+
+    for (int j = (cardLength - 2), l = 0; j >= 0; j -= 2, l++){
+        doubleDigit[l] = cardDigits[j] * 2;
     }
 
-    // Use Luhn's algorithm to validate the credit card number
-    int total = 0;
-    for (int i = len - 2; i >= 0; i -= 2) {
-        int num = (num_str[i] - '0') * 2;
-        if (num > 9) {
-            num = num % 10 + num / 10;
+    //add the digits in the array
+
+    int multSum = 0;
+
+    for (int m = 0; m <= ((cardLength - 2) / 2); m++){
+        if(doubleDigit[m] > 9){
+            multSum = multSum + ((floor(doubleDigit[m] / 10 )) + (doubleDigit[m] % 10));
+        } else {
+
+        multSum = multSum + doubleDigit[m];
         }
-        total += num;
     }
 
-    for (int i = len - 1; i >= 0; i -= 2) {
-        total += num_str[i] - '0';
+    //sum remaining (non-doubled) digits
+    int nonMultSum = 0;
+
+    for (int k = cardLength - 1; k >= 0; k -= 2){
+        int nonDoubleDigit = cardDigits[k];
+        nonMultSum = nonMultSum + nonDoubleDigit;
     }
 
-    return total % 10 == 0;
-}
+    //add these and check if last digit is 0
 
-const char* get_credit_card_network(long long number) {
-    char num_str[20];
-    sprintf(num_str, "%lld", number);
+    if ((multSum + nonMultSum) % 10 == 0){
 
-    if (num_str[0] == '4') {
-        return "Visa";
-    } else if (num_str[0] == '5' && num_str[1] >= '1' && num_str[1] <= '5') {
-        return "MasterCard";
-    } else if ((num_str[0] == '3' && num_str[1] == '4') || (num_str[0] == '3' && num_str[1] == '7')) {
-        return "American Express";
-    } else if (num_str[0] == '6' && num_str[1] == '0' && num_str[2] == '1' && num_str[3] == '1') {
-        return "Discover";
-    } else {
-        return "Unknown";
-    }
-}
+    //if valid, check for type of card (MC, VISA, AMEX)
 
-int main() {
-    long long credit_card_number;
-    printf("Enter your credit card number: ");
-    scanf("%lld", &credit_card_number);
+        switch(cardDigits[0]){
+            case 3:
+                if(cardDigits[1] == 4 || cardDigits[1] == 7){
+                    printf("AMEX\n");
+                }
+                break;
 
-    if (is_valid_credit_card(credit_card_number)) {
-        const char* network = get_credit_card_network(credit_card_number);
-        printf("Card network: %s\n", network);
-    } else {
-        printf("Invalid credit card number.\n");
-    }
+            case 4:
+                printf("VISA\n");
+                break;
+
+            case 5:
+                if (cardDigits[1] == 1 || cardDigits[1] == 2 || cardDigits[1] == 3 || cardDigits[1] == 4 || cardDigits[1] == 5){
+                    printf("MASTERCARD\n");
+                }
+                break;
+        }
+    } else{
+
+        printf("INVALID\n");
+        }
 
     return 0;
 }
