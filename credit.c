@@ -1,87 +1,80 @@
 #include <cs50.h>
+#include <string.h>
 #include <stdio.h>
-#include <math.h>
 
-long long cardNumber = 0; // This variable is global as it will likely be used in other areas of a larger program.
-
-int main(void){
-
-    do {
-
-        printf("Beep Boop. Enter your credit card number here: ");
-        cardNumber = get_long_long();
-
-    }while(cardNumber <= 0);
-
-    long long cardLength = floor(log10(llabs(cardNumber))) + 1;
-
-    long long cardDigits[cardLength];
-
-    //create an array of long long (still unsure why array needs to be long long) and fill with the cardNumber digits
-    for (int i = (cardLength - 1); i >= 0; i--){
-
-        cardDigits[i] = cardNumber % 10;
-        cardNumber = floor(cardNumber / 10);
-
+int main(void)
+{
+    // Input card number
+    long n = get_long("Number: ");
+    // Calculate the length
+    int i = 0;
+    long l = n;
+    while (l > 0)
+    {
+        l = l / 10;
+        i++;
     }
-
-    //implement Luhn's algorithm first
-
-    //multiply every other digit starting at second-to-last by two and store in an array
-    long long doubleDigit[cardLength];
-
-    for (int j = (cardLength - 2), l = 0; j >= 0; j -= 2, l++){
-        doubleDigit[l] = cardDigits[j] * 2;
-    }
-
-    //add the digits in the array
-
-    int multSum = 0;
-
-    for (int m = 0; m <= ((cardLength - 2) / 2); m++){
-        if(doubleDigit[m] > 9){
-            multSum = multSum + ((floor(doubleDigit[m] / 10 )) + (doubleDigit[m] % 10));
-        } else {
-
-        multSum = multSum + doubleDigit[m];
-        }
-    }
-
-    //sum remaining (non-doubled) digits
-    int nonMultSum = 0;
-
-    for (int k = cardLength - 1; k >= 0; k -= 2){
-        int nonDoubleDigit = cardDigits[k];
-        nonMultSum = nonMultSum + nonDoubleDigit;
-    }
-
-    //add these and check if last digit is 0
-
-    if ((multSum + nonMultSum) % 10 == 0){
-
-    //if valid, check for type of card (MC, VISA, AMEX)
-
-        switch(cardDigits[0]){
-            case 3:
-                if(cardDigits[1] == 4 || cardDigits[1] == 7){
-                    printf("AMEX\n");
-                }
-                break;
-
-            case 4:
-                printf("VISA\n");
-                break;
-
-            case 5:
-                if (cardDigits[1] == 1 || cardDigits[1] == 2 || cardDigits[1] == 3 || cardDigits[1] == 4 || cardDigits[1] == 5){
-                    printf("MASTERCARD\n");
-                }
-                break;
-        }
-    } else{
-
+    // Check whether length is valid
+    if (i != 13 && i != 15 && i != 16)
+    {
         printf("INVALID\n");
-        }
-
-    return 0;
+        return 0;
+    }
+    // Calculate sum
+    int sum1 = 0;
+    int sum2 = 0;
+    long x = n;
+    int total = 0;
+    int d1;
+    int d2;
+    int mod1;
+    int mod2;
+    do
+    {
+        // Remove last digit
+        mod1 = x % 10;
+        x = x / 10;
+        sum1 = sum1 + mod1;
+        // Remove second last digit
+        mod2 = x % 10;
+        x = x / 10;
+        // 2 times second last digit and add digits to sum2
+        mod2 = mod2 * 2;
+        d1 = mod2 % 10;
+        d2 = mod2 / 10;
+        sum2 = sum2 + d1 + d2;
+    }
+    while (x > 0);
+    total = sum1 + sum2;
+    // Checking Luhn Algorithm
+    if (total % 10 != 0)
+    {
+        printf("INVALID\n");
+        return 0;
+    }
+    // Starting digits
+    long start = n;
+    do
+    {
+        start = start / 10;
+    }
+    while (start > 100);
+    // Checking starting digits for the card type
+    if ((start / 10 == 5) && (0 < start % 10 && start % 10 < 6))
+    {
+        printf("MASTERCARD\n");
+    }
+    else if ((start / 10 == 3) && (start % 10 == 4 || start % 10 == 7))
+    {
+        printf("AMEX\n");
+    }
+    else if (start / 10 == 4)
+    {
+        printf("VISA\n");
+    }
+    else
+    {
+        printf("INVALID\n");
+    }
 }
+
