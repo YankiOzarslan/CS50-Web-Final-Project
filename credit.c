@@ -1,51 +1,65 @@
-def is_valid_credit_card(number):
-    # Convert the credit card number to a string for easier manipulation
-    num_str = str(number)
+#include <stdio.h>
+#include <stdbool.h>
 
-    # Check if the number is the correct length for a credit card
-    if not 13 <= len(num_str) <= 16:
-        return False
+bool is_valid_credit_card(long long number) {
+    // Convert the credit card number to a string for easier manipulation
+    char num_str[20]; // Assuming the credit card number will not exceed 19 digits
+    sprintf(num_str, "%lld", number);
 
-    # Use Luhn's algorithm to validate the credit card number
-    total = 0
-    reverse_num_str = num_str[::-1]  # Reverse the number string
-    for i, digit in enumerate(reverse_num_str):
-        num = int(digit)
-        if i % 2 != 0:
-            num *= 2
-            if num > 9:
-                num = num % 10 + num // 10
-        total += num
+    // Check if the number is the correct length for a credit card
+    int len = 0;
+    for (int i = 0; num_str[i] != '\0'; i++) {
+        len++;
+    }
+    if (!(len >= 13 && len <= 16)) {
+        return false;
+    }
 
-    return total % 10 == 0
+    // Use Luhn's algorithm to validate the credit card number
+    int total = 0;
+    for (int i = len - 2; i >= 0; i -= 2) {
+        int num = (num_str[i] - '0') * 2;
+        if (num > 9) {
+            num = num % 10 + num / 10;
+        }
+        total += num;
+    }
 
+    for (int i = len - 1; i >= 0; i -= 2) {
+        total += num_str[i] - '0';
+    }
 
-def get_credit_card_network(number):
-    num_str = str(number)
+    return total % 10 == 0;
+}
 
-    if len(num_str) == 15 and num_str[:2] in ['34', '37']:
-        return "American Express"
-    elif len(num_str) == 16 and 51 <= int(num_str[:2]) <= 55:
-        return "MasterCard"
-    elif len(num_str) in [13, 16] and num_str[0] == '4':
-        return "Visa"
-    elif len(num_str) == 16 and num_str[:4] == '6011':
-        return "Discover"
-    else:
-        return "Unknown"
+const char* get_credit_card_network(long long number) {
+    char num_str[20];
+    sprintf(num_str, "%lld", number);
 
+    if (num_str[0] == '4') {
+        return "Visa";
+    } else if (num_str[0] == '5' && num_str[1] >= '1' && num_str[1] <= '5') {
+        return "MasterCard";
+    } else if ((num_str[0] == '3' && num_str[1] == '4') || (num_str[0] == '3' && num_str[1] == '7')) {
+        return "American Express";
+    } else if (num_str[0] == '6' && num_str[1] == '0' && num_str[2] == '1' && num_str[3] == '1') {
+        return "Discover";
+    } else {
+        return "Unknown";
+    }
+}
 
-def main():
-    try:
-        credit_card_number = int(input("Enter your credit card number: "))
-        if is_valid_credit_card(credit_card_number):
-            network = get_credit_card_network(credit_card_number)
-            print(f"Card network: {network}")
-        else:
-            print("Invalid credit card number.")
-    except ValueError:
-        print("Invalid input. Please enter a valid credit card number.")
+int main() {
+    long long credit_card_number;
+    printf("Enter your credit card number: ");
+    scanf("%lld", &credit_card_number);
 
+    if (is_valid_credit_card(credit_card_number)) {
+        const char* network = get_credit_card_network(credit_card_number);
+        printf("Card network: %s\n", network);
+    } else {
+        printf("Invalid credit card number.\n");
+    }
 
-if __name__ == "__main__":
-    main()
+    return 0;
+}
