@@ -1,62 +1,51 @@
-#include <cs50.h>
-#include <stdio.h>
-void print_credit_card_brand(long long ccn);
-bool check_validity(long long credit_card_number);
-int find_length(long long n);
-bool checksum(long long ccn);
+def is_valid_credit_card(number):
+    # Convert the credit card number to a string for easier manipulation
+    num_str = str(number)
 
-int main(void)
-{
-    long long credit_card_number;
-    do
-    {
-        credit_card_number = get_long_long("Number:");
-    }
-    while (credit_card_number < 0);
+    # Check if the number is the correct length for a credit card
+    if not 13 <= len(num_str) <= 16:
+        return False
 
-    if (check_validity(credit_card_number) == true)
-    {
-        print_credit_card_brand(credit_card_number);
-        else printf("INVALID\n");
-    }
-    bool check_validity(long long credit_card_number)
-    {
-        int len = find_length(credit_card_number);
-        return (len == 13 || len == 15 || len == 16) && checksum(credit_card_number);
-    }
+    # Use Luhn's algorithm to validate the credit card number
+    total = 0
+    reverse_num_str = num_str[::-1]  # Reverse the number string
+    for i, digit in enumerate(reverse_num_str):
+        num = int(digit)
+        if i % 2 != 0:
+            num *= 2
+            if num > 9:
+                num = num % 10 + num // 10
+        total += num
 
-    int find_length(long long n)
-    {
-        int len;
-        for (len = 0; n != 0; n /= 10, len++)
-            ;
-        return len;
-    }
+    return total % 10 == 0
 
-    bool checksum(long long ccn)
-    {
-        int sum = 0;
-        for (int i = 0; ccn != 0; i++, ccn /= 10)
-        {
-            if (i % 2 == 0)
-                sum += ccn % 10;
-            else
-            {
-                int digit = 2 * (ccn % 10);
-                sum += digit / 10 + digit % 10;
-            }
-        }
-        return (sum % 10) == 0;
-    }
 
-    void print_credit_card_brand(long long ccn)
-    {
-        if ((ccn >= 34e13 && ccn < 35e13) || (ccn >= 37e13 && ccn < 38e13))
-            printf("AMEX\n");
-        else if (ccn >= 51e14 && ccn < 56e14)
-            printf("MASTERCARD\n");
-        else if ((ccn >= 4e12 && ccn < 5e12) || (ccn >= 4e15 && ccn < 5e15))
-            printf("VISA\n");
-        else
-        printf("INVALID\n");
-    }
+def get_credit_card_network(number):
+    num_str = str(number)
+
+    if len(num_str) == 15 and num_str[:2] in ['34', '37']:
+        return "American Express"
+    elif len(num_str) == 16 and 51 <= int(num_str[:2]) <= 55:
+        return "MasterCard"
+    elif len(num_str) in [13, 16] and num_str[0] == '4':
+        return "Visa"
+    elif len(num_str) == 16 and num_str[:4] == '6011':
+        return "Discover"
+    else:
+        return "Unknown"
+
+
+def main():
+    try:
+        credit_card_number = int(input("Enter your credit card number: "))
+        if is_valid_credit_card(credit_card_number):
+            network = get_credit_card_network(credit_card_number)
+            print(f"Card network: {network}")
+        else:
+            print("Invalid credit card number.")
+    except ValueError:
+        print("Invalid input. Please enter a valid credit card number.")
+
+
+if __name__ == "__main__":
+    main()
