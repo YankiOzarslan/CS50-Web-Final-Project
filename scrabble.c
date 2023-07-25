@@ -26,12 +26,12 @@ int main(void)
 }
 else if(score2>score1)
 {
-    printf("Player 2 Wins!");
+    printf("Player 2 Wins!\n");
 }
 
 else
 {
-    printf("Tie!");
+    printf("Tie!\n");
 }
 }
 
