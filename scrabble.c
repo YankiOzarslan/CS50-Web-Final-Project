@@ -21,7 +21,7 @@ int main(void)
     // TODO: Print the winner
     if(score1>score2)
     {
-        printf("Player 1 Wins!");
+        printf("Player 1 Wins!\n");
     }
 }
 else if(score2>score1)
