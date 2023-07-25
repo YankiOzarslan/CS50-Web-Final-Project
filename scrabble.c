@@ -1,57 +1,36 @@
-#include <ctype.h>
-#include <cs50.h>
 #include <stdio.h>
-#include <string.h>
+#include <ctype.h>
 
-// Points assigned to each letter of the alphabet
-int POINTS[] = {1, 3, 3, 2, 1, 4, 2, 4, 1, 8, 5, 1, 3, 1, 1, 3, 10, 1, 1, 1, 1, 4, 4, 8, 4, 10};
+// Function to calculate the score for a given letter
+int getLetterScore(char letter) {
+    // Implement scoring rules for each letter
+    // For example:
+    // A, E, I, O, U, L, N, R, S, T: 1 point
+    // D, G: 2 points
+    // B, C, M, P: 3 points
+    // F, H, V, W, Y: 4 points
+    // K: 5 points
+    // J, X: 8 points
+    // Q, Z: 10 points
+}
 
-int compute_score(string word);
-
-int main(void)
-{
-    // Get input words from both players
-    string word1 = get_string("Player 1: ");
-    string word2 = get_string("Player 2: ");
-
-    // Score both words
-    int score1 = compute_score(word1);
-    int score2 = compute_score(word2);
-
-    // TODO: Print the winner
-    if(score1>score2)
-    {
-        printf("Player 1 Wins!\n");
+// Function to calculate the score for a given word
+int getWordScore(const char* word) {
+    int score = 0;
+    while (*word) {
+        score += getLetterScore(toupper(*word));
+        word++;
     }
-}
-else if(score2>score1)
-{
-    printf("Player 2 Wins!\n");
+    return score;
 }
 
-else
-{
-    printf("Tie!\n");
-}
-}
+int main() {
+    char word[100];
+    printf("Enter a word: ");
+    scanf("%s", word);
 
-int compute_score(string word)
-{
+    int score = getWordScore(word);
+    printf("Score for '%s' is: %d\n", word, score);
 
-    // TODO: Compute and return score for string
-    int score=0;
-
-for (int i=0;i<strlen(word);i++)
-{
-if(isupper(word[i]))
-{
-score=score+POINTS[word[i]-65];
-}
-
-if(islower(word[i]))
-{
- score=score+POINTS[word[i]-97];
-}
-}
-return score;
+    return 0;
 }
