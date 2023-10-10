@@ -89,7 +89,7 @@ int getBlur(int i,int j,int height,int width,RGBTRIPLE image[height][width],int 
           count++;
     }
  }
-return round(sum/count)
+return round(sum/count);
 }
 
 // Blur image
@@ -109,9 +109,9 @@ copy [row][column]=image[row][column];
  {
     for(int column =0; column < width; column++)
     {
-        image[row][column].rgbtRed= getBlur(row,column, height, width,copy height,width, RED_COLOR);
-        image[row][column].rgbtGreen=getBlur(row,column, height, width,copy,height,width, GREEN_COLOR);
-        image[row][column].rgbtBlue=getBlur(row,column, height, width,copy ,height, width, BLUE_COLOR);
+        image[row][column].rgbtRed= getBlur(row,column, height, width,copy , RED_COLOR);
+        image[row][column].rgbtGreen=getBlur(row,column, height, width,copy, GREEN_COLOR);
+        image[row][column].rgbtBlue=getBlur(row,column, height, width,copy , BLUE_COLOR);
     }
  }
     return;
