@@ -1,46 +1,59 @@
-#include <cs50.h>
 #include <stdio.h>
+#include <cs50.h>
 #include <ctype.h>
 #include <string.h>
-
+#include <math.h>
 int main(void)
 {
-string text=get_string("Text:");
-int letters =0;
-int words =1;
-int sentences=0;
-for (int i=0;i<strlen(text);i++)
-{
-    if (isalpha(text[i]))
+    // Prompt user
+    string text = get_string("Text: ");
+
+    // String length
+    int i = strlen(text);
+    int letters = 0;
+    int words = 0;
+    int sentences = 0;
+
+    // Loop for counting
+    for (int x = 0; x < i; x++)
     {
-        letters++;
-}
-else if (text[i]=='')
-{
-    words++;
-}
-else if (text[i]=='.'|| text[i]=='?'|| text[i]=='!')
-{
-    sentences++;
-}
-}
-}
+        // Counting letters
+        char c = text[x];
+        if (isalpha(c) != 0)
+        {
+            letters++;
+        }
 
-float L =(float) letters / (float) words*100;
-float S= (float) sentences/(float) words*100;
+        // Counting words
+        if (c == ' ')
+        {
+            words++;
+        }
 
-int index= round(0.0588* L-0.296 * S-15.8);
+        // Counting Sentences
+        if (c == '.' || c == '!' || c == '?')
+        {
+            sentences++;
+        }
+    }
 
-if(index<1)
-{
-    printf("Before Grade 1");
-}
-else if (index>16)
-{
-    printf("Grade 16+");
-}
-else
-{
-    printf("Grade %i",index);
-}
-}
+    // To account for last word
+    words = words + 1;
+
+    // Calculation
+    float L = ((float)letters / (float)words) * 100;
+    float s = ((float)sentences / (float)words) * 100;
+    float subindex = 0.0588 * L - 0.296 * s - 15.8;
+    int index = round(subindex);
+    if (index > 16)
+    {
+        printf("Grade 16+\n");
+    }
+    else if (index < 1)
+    {
+        printf("Before Grade 1\n");
+    }
+    else
+    {
+        printf("Grade %i\n", index);
+    }
