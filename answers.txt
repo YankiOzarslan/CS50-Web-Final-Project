@@ -1,0 +1,11 @@
+sort1 uses: Bubble sort
+
+How do you know?: sort 1 perfoms slower in lists .But performs swiftly on sorted lists.
+
+sort2 uses: Merge Sort
+
+How do you know?: Merge sort performs the fastest on the random lists.
+
+sort3 uses: Selection sort
+
+How do you know?: runs faster than bubbe short but slower than merge sort.
