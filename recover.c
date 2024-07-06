@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
- #include <stdint.h>
+#include <stdint.h>
 
 int main(int argc, char *argv[])
 {
@@ -15,7 +15,7 @@ if(argc != 2)
         printf("Could not open %s.\n",argv[1]);
         return 2;
     }
-     FILE* outptr=NULL;
+     FILE*card=NULL;
       BYTE buffer[512];
 
 
@@ -24,21 +24,21 @@ if(argc != 2)
     {
         if(buffer[0]==0xFF&&buffer[1]==0xD8&&buffer[2]==0xFF&&(buffer[3]&0xF0)==0xE0)
         {
-            if(outptr != NULL)
+            if(card != NULL)
             {
-                 fclose(outptr);
+                 fclose(card);
             }
             sprintf(filename, "%03d.jpg", jpeg++);
-            outptr = fopen(filename, "w");
+            card = fopen(filename, "w");
         }
-        if(outptr !=NULL)
+        if(card !=NULL)
         {
- fwrite(buffer, sizeof(BYTE)*512, 1, outptr);
+ fwrite(buffer, sizeof(BYTE)*512, 1, card);
         }
         }
-        if (outptr != NULL)
+        if (card != NULL)
      {
-      fclose(outptr);
+      fclose(card);
      }
 
     //close input file (forensic image)
