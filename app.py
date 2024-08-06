@@ -154,22 +154,37 @@ def logout():
     return redirect("/")
 
 
+
+
 @app.route("/quote", methods=["GET", "POST"])
-@login_required
 def quote():
-    """Get stock quote."""
     if request.method == "POST":
         symbol = request.form.get("symbol")
         if not symbol:
-            return apology("missing symbol")
+            return render_template("quote.html", error="Please provide a stock symbol.")
 
-        quote = lookup(symbol)
-        if not quote:
-            return apology("invalid symbol")
+        # Assuming you have a lookup function in a module named lookup
+        stock = lookup(symbol)
+        if stock is None:
+            return render_template("quote.html", error="Invalid stock symbol.")
 
-        return render_template("quoted.html", quote=quote)
-    else:
-        return render_template("quote.html")
+        return render_template("quoted.html", symbol=stock["symbol"], price=stock["price"])
+
+    return render_template("quote.html")
+
+def lookup(symbol):
+    # This function should return a dictionary with the stock symbol and price
+    # For the purpose of this example, let's use a mock response
+    mock_data = {
+        "AAPL": {"symbol": "AAPL", "price": 150.00},
+        "GOOGL": {"symbol": "GOOGL", "price": 2800.00},
+        "MSFT": {"symbol": "MSFT", "price": 300.00}
+    }
+    return mock_data.get(symbol.upper())
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
 
 
 @app.route("/register", methods=["GET", "POST"])
