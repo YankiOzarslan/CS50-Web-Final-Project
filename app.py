@@ -1,5 +1,4 @@
 import os
-
 from cs50 import SQL
 from flask import Flask, flash, redirect, render_template, request, session
 from flask_session import Session
@@ -110,27 +109,23 @@ def history():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log user in"""
-
-    # Forget any user_id
     session.clear()
 
-    # User reached route via POST (as by submitting a form via POST)
     if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
 
-        # Ensure username was submitted
-        if not request.form.get("username"):
-            return apology("must provide username", 403)
-
-        # Ensure password was submitted
-        elif not request.form.get("password"):
-            return apology("must provide password", 403)
+        if not username:
+            return apology("must provide username", 400)
+        if not password:
+            return apology("must provide password", 400)
 
         # Query database for username
-        rows = db.execute("SELECT * FROM users WHERE username = ?", request.form.get("username"))
+        rows = db.execute("SELECT * FROM users WHERE username = ?", username)
 
         # Ensure username exists and password is correct
-        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password")):
-            return apology("invalid username and/or password", 403)
+        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
+            return apology("invalid username and/or password", 400)
 
         # Remember which user has logged in
         session["user_id"] = rows[0]["id"]
@@ -138,7 +133,6 @@ def login():
         # Redirect user to home page
         return redirect("/")
 
-    # User reached route via GET (as by clicking a link or via redirect)
     else:
         return render_template("login.html")
 
@@ -146,12 +140,8 @@ def login():
 @app.route("/logout")
 def logout():
     """Log user out"""
-
-    # Forget any user_id
     session.clear()
-
-    # Redirect user to login form
-    return redirect("/")
+    return redirect("/login")
 
 
 @app.route("/quote", methods=["GET", "POST"])
@@ -176,23 +166,25 @@ def quote():
 def register():
     """Register user"""
     if request.method == "POST":
-        name = request.form.get("username")
-        if not name or db.execute("SELECT * FROM users WHERE username = ?", name):
-            return apology("username is not available")
-
+        username = request.form.get("username")
         password = request.form.get("password")
-        if not password:
-            return apology("missing password")
-
         confirmation = request.form.get("confirmation")
-        if not confirmation:
-            return apology("missing confirmation")
 
+        if not username:
+            return apology("must provide username", 400)
+        if not password:
+            return apology("must provide password", 400)
         if password != confirmation:
-            return apology("passwords don't match")
+            return apology("passwords do not match", 400)
 
-        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", name, generate_password_hash(password))
-        return redirect("/")
+        existing_user = db.execute("SELECT * FROM users WHERE username = ?", username)
+        if existing_user:
+            return apology("username already exists", 400)
+
+        hashed_password = generate_password_hash(password)
+        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, hashed_password)
+
+        return redirect("/login")
     else:
         return render_template("register.html")
 
@@ -211,12 +203,12 @@ def sell():
             return apology("missing shares")
 
         shares = int(shares)
-        if (shares <= 0):
+        if shares <= 0:
             return apology("shares must be positive")
 
         sumshares = db.execute(
             "SELECT symbol, price, name, SUM(shares) AS shares FROM transactions WHERE user_id = ? AND symbol = ?", session["user_id"], symbol)
-        if (shares > sumshares[0]["shares"]):
+        if shares > sumshares[0]["shares"]:
             return apology("too many shares")
 
         db.execute("INSERT INTO transactions (user_id, symbol, shares, name, price, transacted) VALUES (?, ?, ?, ?, ?, ?)",
@@ -253,3 +245,6 @@ def addcash():
         return redirect("/")
     else:
         return render_template("addcash.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)
