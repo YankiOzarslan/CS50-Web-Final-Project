@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block body %}
+    <h1>Portfolio</h1>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Name</th>
+                <th>Shares</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.symbol }}</td>
+                    <td>{{ lookup(transaction.symbol).name }}</td>
+                    <td>{{ transaction.shares }}</td>
+                    <td>{{ usd(lookup(transaction.symbol).price) }}</td>
+                    <td>{{ usd(transaction.shares * lookup(transaction.symbol).price) }}</td>
+                </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="4">Cash</td>
+                <td>{{ usd(cash) }}</td>
+            </tr>
+        </tbody>
+    </table>
+{% endblock %}
