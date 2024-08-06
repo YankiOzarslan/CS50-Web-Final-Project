@@ -190,29 +190,80 @@ if __name__ == "__main__":
 
 
 
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Register user"""
     if request.method == "POST":
-        name = request.form.get("username")
-        if not name or db.execute("SELECT * FROM users WHERE username = ?", name):
-            return apology("username is not available")
-
+        username = request.form.get("username")
         password = request.form.get("password")
-        if not password:
-            return apology("missing password")
-
         confirmation = request.form.get("confirmation")
-        if not confirmation:
-            return apology("missing confirmation")
 
+        # Check if the username is blank
+        if not username:
+            flash("Username is required", "error")
+            return render_template("register.html")
+
+        # Check if the password or confirmation is blank
+        if not password or not confirmation:
+            flash("Password and confirmation are required", "error")
+            return render_template("register.html")
+
+        # Check if the passwords match
         if password != confirmation:
-            return apology("passwords don't match")
+            flash("Passwords do not match", "error")
+            return render_template("register.html")
 
-        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", name, generate_password_hash(password))
-        return redirect("/")
+        # Try to insert the new user
+        try:
+            db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, generate_password_hash(password))
+        except ValueError:
+            flash("Username already exists", "error")
+            return render_template("register.html")
+
+        # Redirect to the homepage upon successful registration
+        return redirect("/login")
     else:
         return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Log user in"""
+    if request.method == "POST":
+        # Forget any user_id
+        session.clear()
+
+        # Ensure username was submitted
+        if not request.form.get("username"):
+            return apology("must provide username", 403)
+
+        # Ensure password was submitted
+        if not request.form.get("password"):
+            return apology("must provide password", 403)
+
+        # Query database for username
+        rows = db.execute("SELECT * FROM users WHERE username = ?", request.form.get("username"))
+
+        # Ensure username exists and password is correct
+        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password")):
+            return apology("invalid username and/or password", 403)
+
+        # Remember which user has logged in
+        session["user_id"] = rows[0]["id"]
+
+        # Redirect user to home page
+        return redirect("/")
+
+    else:
+        return render_template("login.html")
+
+@app.route("/apology")
+def apology(message, code=400):
+    return f"<h1>{code} - {message}</h1>"
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
 
 
 
