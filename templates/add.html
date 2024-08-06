@@ -5,13 +5,10 @@
 {% endblock %}
 
 {% block main %}
-    <h1>Add Cash</h1>
-    <form action="/add_cash" method="post">
+    <form action="/addcash" method="post">
         <div class="mb-3">
-            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="new_cash" placeholder="Add Some Cash" type="int">
+            <input class="form-control mx-auto w-auto" id="add_cash" name="add_cash" placeholder="Cash" type="number" min="1">
         </div>
-
-
         <button class="btn btn-primary" type="submit">Add</button>
     </form>
 {% endblock %}

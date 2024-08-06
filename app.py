@@ -5,15 +5,12 @@ from flask import Flask, flash, redirect, render_template, request, session
 from flask_session import Session
 from tempfile import mkdtemp
 from werkzeug.security import check_password_hash, generate_password_hash
-import datetime
 
 from helpers import apology, login_required, lookup, usd
+from datetime import datetime
 
 # Configure application
 app = Flask(__name__)
-
-# Ensure templates are auto-reloaded
-app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 # Custom filter
 app.jinja_env.filters["usd"] = usd
@@ -44,87 +41,70 @@ def after_request(response):
 @login_required
 def index():
     """Show portfolio of stocks"""
-    user_id = session["user_id"]
+    cash = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])
+    transactions = db.execute(
+        "SELECT symbol, name, SUM(shares) AS shares, price FROM transactions WHERE user_id = ? GROUP BY symbol", session["user_id"])
+    account = cash[0]["cash"]
 
-    transactions_db = db.execute("SELECT symbol, SUM(shares) as shares, price FROM transactions WHERE user_id = ? GROUP BY symbol", user_id)
-    cash_db = db.execute("SELECT cash FROM users WHERE id = ?", user_id)
-    cash = cash_db[0]["cash"]
-
-    return render_template("index.html", database=transactions_db, cash=cash)
+    for transaction in transactions:
+        name = transaction["name"]
+        total = transaction["shares"] * transaction["price"]
+        transaction["name"] = name
+        transaction["total"] = total
+        transaction["price"] = transaction["price"]
+        account += total
+    return render_template("index.html", transactions=transactions, cash=cash[0]["cash"], account=account)
 
 
 @app.route("/buy", methods=["GET", "POST"])
 @login_required
 def buy():
     """Buy shares of stock"""
-    if request.method == "GET":
-        return render_template("buy.html")
-    else:
+    if request.method == "POST":
         symbol = request.form.get("symbol")
-        shares = int(request.form.get("shares"))
-
         if not symbol:
-                return apology("Must Give Symbol")
+            return apology("missing symbol")
 
-        stock = lookup(symbol.upper())
+        quote = lookup(symbol)
+        if not quote:
+            return apology("invalid symbol")
 
-        if stock == None:
-            return apology("Symbol Does Not Exist")
+        shares = request.form.get("shares")
+        if not shares:
+            return apology("missing shares")
 
-        if shares < 0:
-            return apology("Share Not Allowed")
+        if not shares.isdigit():
+            return apology("invalid shares")
 
-        transaction_value = shares * stock["price"]
+        shares = int(shares)
+        if shares <= 0:
+            return apology("invalid shares")
 
-        user_id = session["user_id"]
-        user_cash_db = db.execute("SELECT cash FROM users WHERE id = ?", user_id)
-        user_cash = user_cash_db[0]["cash"]
+        row = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])
+        cash = row[0]["cash"]
+        balance = cash - (shares * quote["price"])
+        if balance < 0:
+            return apology("can't afford")
 
-        if user_cash < transaction_value:
-            return apology("Not Enough Money")
-        uptd_cash = user_cash - transaction_value
-
-        db.execute("UPDATE users SET cash = ? WHERE id = ?", uptd_cash, user_id)
-
-        date = datetime.datetime.now()
-
-        db.execute("INSERT INTO transactions (user_id, symbol, shares, price, date) VALUES (?, ?, ?, ?, ?)", user_id, stock["symbol"], shares, stock["price"], date)
-
+        db.execute("UPDATE users SET cash = ? WHERE id = ?", balance, session["user_id"])
+        db.execute("INSERT INTO transactions (user_id, symbol, shares, name, price, transacted) VALUES (?, ?, ?, ?, ?, ?)",
+                   session["user_id"], symbol.upper(), shares, quote["name"], quote["price"], datetime.now())
         flash("Bought!")
-
         return redirect("/")
-
+    else:
+        return render_template("buy.html")
 
 
 @app.route("/history")
 @login_required
 def history():
     """Show history of transactions"""
-    user_id = session["user_id"]
-    transactions_db = db.execute("SELECT * FROM transactions WHERE user_id = ?", user_id)
-    return render_template("history.html", transactions = transactions_db)
-
-@app.route("/add_cash", methods=["GET", "POST"])
-@login_required
-def add_cash():
-    """User can add cash"""
-    if request.methods == "GET":
-        return render_template("add.html")
+    transactions = db.execute(
+        "SELECT symbol, shares, name, price, transacted FROM transactions WHERE user_id = ?", session["user_id"])
+    if not transactions:
+        return apology("no history", 403)
     else:
-        new_cash = int(request.method.get("new_cash"))
-
-        if not new_cash:
-            return apology("You Must Give Money")
-
-        user_id = session["user_id"]
-        user_cash_db = db.execute("SELECT cash FROM users WHERE id = ?", user_id)
-        user_cash = user_cash_db[0]["cash"]
-
-        uptd_cash = user_cash + new_cash
-
-        db.execute("UPDATE users SET cash = ? WHERE id = ?", uptd_cash, user_id)
-
-        return redirect("/")
+        return render_template("history.html", transactions=transactions)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -178,99 +158,98 @@ def logout():
 @login_required
 def quote():
     """Get stock quote."""
-    if request.method == "GET":
-        return render_template("quote.html")
-    else:
+    if request.method == "POST":
         symbol = request.form.get("symbol")
-
         if not symbol:
-            return apology("Must Give Symbol")
+            return apology("missing symbol")
 
-        stock = lookup(symbol.upper())
+        quote = lookup(symbol)
+        if not quote:
+            return apology("invalid symbol")
 
-        if stock == None:
-            return apology("Symbol Does Not Exist")
-        return render_template("quoted.html", price = stock["price"], symbol = stock["symbol"])
-
+        return render_template("quoted.html", quote=quote)
+    else:
+        return render_template("quote.html")
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Register user"""
-    if request.method == "GET":
-        return render_template("register.html")
-    else:
-        username = request.form.get("username")
+    if request.method == "POST":
+        name = request.form.get("username")
+        if not name or db.execute("SELECT * FROM users WHERE username = ?", name):
+            return apology("username is not available")
+
         password = request.form.get("password")
-        confirmation = request.form.get("confirmation")
-
-        if not username:
-            return apology("Must Give Username")
-
         if not password:
-            return apology("Must Give Password")
+            return apology("missing password")
 
+        confirmation = request.form.get("confirmation")
         if not confirmation:
-            return apology("Must Give Confirmation")
+            return apology("missing confirmation")
 
         if password != confirmation:
-            return apology("Password Do Not Match")
+            return apology("passwords don't match")
 
-        hash = generate_password_hash(password)
-
-        try:
-            new_user = db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, hash)
-        except:
-            return apology("Username already exists")
-        session["user_id"] = new_user
-
+        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", name, generate_password_hash(password))
         return redirect("/")
-
+    else:
+        return render_template("register.html")
 
 
 @app.route("/sell", methods=["GET", "POST"])
 @login_required
 def sell():
     """Sell shares of stock"""
-    if request.method == "GET":
-        user_id = session["user_id"]
-        symbols_user = db.execute("SELECT symbol FROM transactions WHERE user_id = ? GROUP BY symbol HAVING SUM(shares) > 0", user_id)
-        return render_template("sell.html", symbols=[row["symbol"] for row in symbols_user])
-    else:
+    if request.method == "POST":
         symbol = request.form.get("symbol")
-        shares = int(request.form.get("shares"))
-
         if not symbol:
-                return apology("Must Give Symbol")
+            return apology("missing symbol")
 
-        stock = lookup(symbol.upper())
+        shares = request.form.get("shares")
+        if not shares:
+            return apology("missing shares")
 
-        if stock == None:
-            return apology("Symbol Does Not Exist")
+        shares = int(shares)
+        if (shares <= 0):
+            return apology("shares must be positive")
 
-        if shares < 0:
-            return apology("Share Not Allowed")
+        sumshares = db.execute(
+            "SELECT symbol, price, name, SUM(shares) AS shares FROM transactions WHERE user_id = ? AND symbol = ?", session["user_id"], symbol)
+        if (shares > sumshares[0]["shares"]):
+            return apology("too many shares")
 
-        transaction_value = shares * stock["price"]
+        db.execute("INSERT INTO transactions (user_id, symbol, shares, name, price, transacted) VALUES (?, ?, ?, ?, ?, ?)",
+                   session["user_id"], symbol.upper(), -shares, sumshares[0]["name"], sumshares[0]["price"], datetime.now())
 
-        user_id = session["user_id"]
-        user_cash_db = db.execute("SELECT cash FROM users WHERE id = ?", user_id)
-        user_cash = user_cash_db[0]["cash"]
-
-        user_shares = db.execute("SELECT shares FROM transactions WHERE user_id = ? AND symbol = ? GROUP BY symbol", user_id, symbol)
-        user_shares_real = user_shares[0]["shares"]
-
-        if shares > user_shares_real:
-            return apology("You Do Not Have This Amount Od Shares")
-
-        uptd_cash = user_cash + transaction_value
-
-        db.execute("UPDATE users SET cash = ? WHERE id = ?", uptd_cash, user_id)
-
-        date = datetime.datetime.now()
-
-        db.execute("INSERT INTO transactions (user_id, symbol, shares, price, date) VALUES (?, ?, ?, ?, ?)", user_id, stock["symbol"], (-1)*shares, stock["price"], date)
-
+        sold = shares * sumshares[0]["price"]
+        cash = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])[0]["cash"]
+        db.execute("UPDATE users SET cash = ? WHERE id = ?", cash + sold, session["user_id"])
         flash("Sold!")
-
         return redirect("/")
+    else:
+        symbols = db.execute("SELECT symbol FROM transactions WHERE user_id = ? GROUP BY symbol", session["user_id"])
+        return render_template("sell.html", symbol=symbols)
+
+
+@app.route("/addcash", methods=["GET", "POST"])
+@login_required
+def addcash():
+    """User can add additional cash to their account"""
+    if request.method == "POST":
+        add_cash = request.form.get("add_cash")
+        if not add_cash:
+            return apology("missing add cash")
+
+        add_cash = int(add_cash)
+        if add_cash <= 0:
+            return apology("add cash must be positive")
+
+        row = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])
+        cash = row[0]["cash"]
+        balance = cash + add_cash
+        db.execute("UPDATE users SET cash = ? WHERE id = ?", balance, session["user_id"])
+        flash("Added!")
+        return redirect("/")
+    else:
+        return render_template("addcash.html")
