@@ -195,36 +195,26 @@ if __name__ == "__main__":
 def register():
     """Register user"""
     if request.method == "POST":
-        username = request.form.get("username")
+        name = request.form.get("username")
+        if not name or db.execute("SELECT * FROM users WHERE username = ?", name):
+            return apology("username is not available")
+
         password = request.form.get("password")
+        if not password:
+            return apology("missing password")
+
         confirmation = request.form.get("confirmation")
+        if not confirmation:
+            return apology("missing confirmation")
 
-        # Check if the username is blank
-        if not username:
-            flash("Username is required", "error")
-            return render_template("register.html")
-
-        # Check if the password or confirmation is blank
-        if not password or not confirmation:
-            flash("Password and confirmation are required", "error")
-            return render_template("register.html")
-
-        # Check if the passwords match
         if password != confirmation:
-            flash("Passwords do not match", "error")
-            return render_template("register.html")
+            return apology("passwords don't match")
 
-        # Try to insert the new user
-        try:
-            db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, generate_password_hash(password))
-        except ValueError:
-            flash("Username already exists", "error")
-            return render_template("register.html")
-
-        # Redirect to the homepage upon successful registration
-        return redirect("/login")
+        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", name, generate_password_hash(password))
+        return redirect("/")
     else:
         return render_template("register.html")
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
