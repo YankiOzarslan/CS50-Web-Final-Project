@@ -187,29 +187,51 @@ if __name__ == "__main__":
 
 
 
+
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Register user"""
     if request.method == "POST":
-        name = request.form.get("username")
-        if not name or db.execute("SELECT * FROM users WHERE username = ?", name):
-            return apology("username is not available")
-
+        username = request.form.get("username")
         password = request.form.get("password")
-        if not password:
-            return apology("missing password")
-
         confirmation = request.form.get("confirmation")
-        if not confirmation:
-            return apology("missing confirmation")
 
+        # Check if the username is blank
+        if not username:
+            flash("Username is required", "error")
+            return render_template("register.html")
+
+        # Check if the password or confirmation is blank
+        if not password or not confirmation:
+            flash("Password and confirmation are required", "error")
+            return render_template("register.html")
+
+        # Check if the passwords match
         if password != confirmation:
-            return apology("passwords don't match")
+            flash("Passwords do not match", "error")
+            return render_template("register.html")
 
-        db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", name, generate_password_hash(password))
+        # Try to insert the new user
+        try:
+            db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, generate_password_hash(password))
+        except ValueError:
+            flash("Username already exists", "error")
+            return render_template("register.html")
+
+        # Redirect to the homepage upon successful registration
         return redirect("/")
     else:
         return render_template("register.html")
+
+@app.route("/apology")
+def apology(message):
+    return f"<h1>{message}</h1>"
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
 
 
 @app.route("/sell", methods=["GET", "POST"])
