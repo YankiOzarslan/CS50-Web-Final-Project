@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Sell</title>
+    </head>
+    <body>
+        <h1>Sell</h1>
+        <form action="/sell" method="post">
+            <label for="symbol">Symbol</label>
+            <select name="symbol" required>
+                {% for symbol in symbols %}
+                <option value="{{ symbol.symbol }}">{{ symbol.symbol }}</option>
+                {% endfor %}
+            </select>
+            <label for="shares">Shares</label>
+            <input name="shares" type="number" required>
+            <button type="submit">Sell</button>
+        </form>
+    </body>
+</html>
