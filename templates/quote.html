@@ -1,14 +1,14 @@
-{% extends "layout.html" %}
-
-{% block title %}
-    Quote
-{% endblock %}
-
-{% block main %}
-    <form action="/quote" method="post">
-        <div class="mb-3">
-            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" id="symbol" name="symbol" placeholder="Symbol" type="text" required>
-        </div>
-        <button class="btn btn-primary" type="submit">Quote</button>
-    </form>
-{% endblock %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Quote</title>
+    </head>
+    <body>
+        <h1>Get Quote</h1>
+        <form action="/quote" method="post">
+            <label for="symbol">Symbol</label>
+            <input name="symbol" type="text" required>
+            <button type="submit">Get Quote</button>
+        </form>
+    </body>
+</html>

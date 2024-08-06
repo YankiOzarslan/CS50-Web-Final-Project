@@ -1,22 +1,20 @@
-{% extends "layout.html" %}
-
-{% block title %}
-    Sell
-{% endblock %}
-
-{% block main %}
-    <form action="/sell" method="post">
-        <div class="mb-3">
-            <select class="form-select mx-auto w-auto" name="symbol">
-                <option selected disabled>Symbol</option>
-                {% for s in symbol %}
-                    <option value="{{ s.symbol }}">{{ s["symbol"] }}</option>
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Sell</title>
+    </head>
+    <body>
+        <h1>Sell</h1>
+        <form action="/sell" method="post">
+            <label for="symbol">Symbol</label>
+            <select name="symbol" required>
+                {% for symbol in symbols %}
+                <option value="{{ symbol.symbol }}">{{ symbol.symbol }}</option>
                 {% endfor %}
             </select>
-        </div>
-        <div class="mb-3">
-            <input autocomplete="off" class="form-control mx-auto w-auto" min="0" name="shares" placeholder="Shares" type="number" min="1">
-        </div>
-        <button class="btn btn-primary" type="submit">Sell</button>
-    </form>
-{% endblock %}
+            <label for="shares">Shares</label>
+            <input name="shares" type="number" required>
+            <button type="submit">Sell</button>
+        </form>
+    </body>
+</html>
