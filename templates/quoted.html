@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Quoted</title>
+    </head>
+    <body>
+        <h1>Quote</h1>
+        <p>Symbol: {{ quote.symbol }}</p>
+        <p>Name: {{ quote.name }}</p>
+        <p>Price: {{ quote.price | usd }}</p>
+        <a href="/quote">Get Another Quote</a>
+    </body>
+</html>
