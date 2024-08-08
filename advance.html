@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Google Advanced Search</title>
+<link rel="stylesheet" type="text/css" href="styles.css">
+<style>
+    .advenced-search{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+    .search-field{
+        display:flex;
+        align-items:center;
+        margin-bottom:10px;
+        max-width:500px;
+        width:100%;
+    }
+    .search-field-label{
+        flex:0 0 200px;
+        white-space: nowrap;
+    }
+    .search-field-input[type="text"]{
+        flex:1;
+    }
+.search-button{
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<ul>
+<li><a href="index.html">Google Search</a></li>
+<li><a href="image.html">Google Search</a></li>
+</ul>
+</nav>
+</header>
+<main>
+    <img src="https://pngimg.com/uploads/google/google_PNG19625.png" alt="Google Logo" class="google-logo">
+    <form action="https://www.google.com/search" method="GET">
+        <div class="advenced-search">
+            <div class="search-field">
+                <label for="all-words">Find pages with all these words:</label>
+                <input type="text" name="as_q" id="all-words" class="text-input">
+  </div>
+  <div class="search-field">
+    <label for="exact-phrase">Find pages with exact phrase or words:</label>
+    <input type="text" name="as_epq" id="exact-phrase" class="text-input">
+</div>
+<div class="search-field">
+    <label for="any-words">Find pages with any of these words:</label>
+    <input type="text" name="as_oq" id="any-words" class="text-input">
+</div>
+<div class="search-field">
+    <label for="none-words">Find pages with none of these words:</label>
+    <input type="text" name="as_eq" id="none-words" class="text-input">
+</div>
+<div class="search-button">
+    <input  type="submit" value="Advanced Search" class="blue-button">
+</div>
+        </div>
+        </form>
+</main>
+</body>
+</html>
