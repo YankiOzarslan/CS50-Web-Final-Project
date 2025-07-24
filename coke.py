@@ -1,13 +1,22 @@
 def main():
-    due=50
-    while due >0:
-        print(f"Ammount Due:{due}")
-        coin=int(input("Insert Coin:"))
-        if coin in[25,10,5]:
-            due -= coin
+    price = 50  # Kola ücreti (kuruş cinsinden)
+    inserted = 0
+
+    while inserted < price:
+        print(f"Amount Due: {price - inserted}")
+        try:
+            coin = int(input("Insert Coin (5, 10, or 25): "))
+        except ValueError:
+            print("Please insert a valid number.")
+            continue
+
+        if coin in [5, 10, 25]:
+            inserted += coin
         else:
-            print("Invalid coin")
+            print("Invalid coin. Please insert 5, 10, or 25 cents.")
 
-    print(f"Change Owed: {abs(due)}")
+    change = inserted - price
+    print(f"Change Owed: {change}")
 
-main()
+if __name__ == "__main__":
+    main()
