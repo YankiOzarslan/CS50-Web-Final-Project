@@ -1,26 +1,36 @@
-
-import inflect
-from datetime import datetime, date
-
 def main():
-    p = inflect.engine()
+    months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ]
 
-    dob = input("Date of Birth (YYYY-MM-DD): ")
-    minutes = calculate_minutes(dob)
-    if minutes is not None:
-        words = p.number_to_words(minutes, andword="").capitalize()
-        print(f"{words} minutes")
+    month = 0
+    while True:
+        try:
+            date = input("Date: ").replace('"', '').strip()
 
-def calculate_minutes(birth_str):
-    try:
-        birth_date = datetime.strptime(birth_str, "%Y-%m-%d").date()
-    except ValueError:
-        print("Invalid date format. Please use YYYY-MM-DD.")
-        return None
+            if date.count(" ") > 0:
+                date = date.title().split(" ")
 
-    today = date.today()
-    days_passed = (today - birth_date).days
-    return days_passed * 24 * 60
+                if date[1].count(',') > 0:
+                    date[1] = date[1].replace(',', '')
+                else:
+                    continue
 
-if __name__ == "__main__":
-    main()
+                if date[0] in months and 1 <= int(date[1]) <= 31:
+                    month = months.index(date[0]) + 1
+                    break
+
+            elif date.count("/") > 0:
+                date = date.split("/")
+
+                if 1 <= int(date[0]) <= 12 and 1 <= int(date[1]) <= 31:
+                    month = int(date[0])
+                    break
+
+        except ValueError:
+            continue
+
+    print(f'{date[2]}-{month:02d}-{int(date[1]):02d}')
+
+main()
