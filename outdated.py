@@ -1,23 +1,26 @@
-import sys
-import inflect
-from datetime import date
-from datetime import datetime
 
-p = inflect.engine()
+import inflect
+from datetime import datetime, date
 
 def main():
-    birth = input("Date of Birth: ")
+    p = inflect.engine()
+
+    dob = input("Date of Birth (YYYY-MM-DD): ")
+    minutes = calculate_minutes(dob)
+    if minutes is not None:
+        words = p.number_to_words(minutes, andword="").capitalize()
+        print(f"{words} minutes")
+
+def calculate_minutes(birth_str):
     try:
-        birth_date = datetime.strptime(birth, "%Y-%m-%d").date()
+        birth_date = datetime.strptime(birth_str, "%Y-%m-%d").date()
     except ValueError:
-        sys.exit("Invalid date")
+        print("Invalid date format. Please use YYYY-MM-DD.")
+        return None
 
     today = date.today()
-    delta = today - birth_date
-    minutes = delta.days * 24 * 60
-
-    words = p.number_to_words(minutes, andword="").capitalize()
-    print(f"{words} minutes")
+    days_passed = (today - birth_date).days
+    return days_passed * 24 * 60
 
 if __name__ == "__main__":
     main()
