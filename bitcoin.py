@@ -2,17 +2,17 @@ import sys
 import requests
 
 def main():
-    # Check if command-line argument is provided
+    # Check if exactly one command-line argument is provided
     if len(sys.argv) != 2:
         sys.exit("Missing command line argument")
 
-    # Try converting the argument to float
+    # Try to convert the argument to float
     try:
         amount = float(sys.argv[1])
     except ValueError:
         sys.exit("Command line argument is not a number")
 
-    # Try to fetch Bitcoin price data from CoinDesk API
+    # Fetch Bitcoin price data
     try:
         response = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
         response.raise_for_status()
@@ -25,4 +25,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
