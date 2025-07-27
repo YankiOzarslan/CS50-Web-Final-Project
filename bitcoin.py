@@ -4,21 +4,24 @@ import requests
 def main():
     if len(sys.argv) != 2:
         sys.exit("Missing command-line argument")
+
     try:
         bitcoins = float(sys.argv[1])
     except ValueError:
         sys.exit("Command-line argument is not a number")
+
     try:
-        # Get Bitcoin price from CoinDesk
-        response = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
+        response = requests.get(
+            "https://rest.coincap.io/v3/assets/bitcoin",
+            headers={"Authorization": "Bearer 9f29c5861cceaa962ed2178e2f5758b8"}
+        )
         response.raise_for_status()
         data = response.json()
-        price = data["bpi"]["USD"]["rate_float"]
-        total = bitcoins * price
-        print(f"${total:,.4f}")
+        price = float(data["data"]["priceUsd"])
+        cost = bitcoins * price
+        print(f"${cost:,.4f}")
     except requests.RequestException:
-        sys.exit("Request failed")
+        sys.exit("Error fetching data")
 
 if __name__ == "__main__":
     main()
-
