@@ -2,19 +2,20 @@ import sys
 import requests
 
 def main():
-    # Ensure the user provided exactly one command-line argument
+    # 1. Komut satırı argümanını kontrol et
     if len(sys.argv) != 2:
         sys.exit("Missing command line argument")
 
-    # Try to convert the argument to a float (i.e., number of bitcoins)
+    # 2. Komut satırı argümanı float mı?
     try:
         amount = float(sys.argv[1])
     except ValueError:
         sys.exit("Command line argument is not a number")
 
-    # Try to fetch Bitcoin price from CoinDesk API
+    # 3. Bitcoin fiyatını al ve çarp
     try:
         response = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
+        response.raise_for_status()
         data = response.json()
         price = data["bpi"]["USD"]["rate_float"]
         total = amount * price
