@@ -1,22 +1,28 @@
-import requests
 import sys
+import requests
 
 def main():
+    # Check if command-line argument is provided
+    if len(sys.argv) != 2:
+        sys.exit("Missing command line argument")
+
+    # Try converting the argument to float
     try:
-        if len(sys.argv) == 2:
-            try:
-                bitcoin_price = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
-                bitcoin_price.raise_for_status()  
-                bitcoin_price_usd = bitcoin_price.json()
-                btc = float(bitcoin_price_usd["bpi"]["USD"]["rate_float"]) * float(sys.argv[1])
-                print(f"${btc:,.4f}")
-
-            except requests.RequestException:
-                sys.exit("Error fetching data from API.")
-        else:
-            sys.exit("Missing command line argument")
-
+        amount = float(sys.argv[1])
     except ValueError:
         sys.exit("Command line argument is not a number")
 
-main()
+    # Try to fetch Bitcoin price data from CoinDesk API
+    try:
+        response = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
+        response.raise_for_status()
+        data = response.json()
+        rate = data["bpi"]["USD"]["rate_float"]
+        total = amount * rate
+        print(f"${total:,.4f}")
+    except requests.RequestException:
+        sys.exit("Error fetching data")
+
+if __name__ == "__main__":
+    main()
+
