@@ -1,17 +1,41 @@
-import random
 
-# 1 ile 100 arasında rastgele bir sayı seç
-answer = random.randint(1, 100)
+import random  
 
-while True:
-    try:
-        guess = int(input("Guess: "))
-        if guess < answer:
-            print("Too small!")
-        elif guess > answer:
-            print("Too large!")
-        else:
-            print("Just right!")
-            break
-    except ValueError:
-        pass
+
+def main():
+    while True:
+        try:
+            level = int(input("Level: "))
+
+
+            while level < 1:
+                level = int(input("Level: "))
+
+            random_number = random.randint(1, level)
+            guessed_number = int(input("Guess: "))
+
+
+            while guessed_number < 1:
+                guessed_number = int(input("Guess: "))
+
+
+            if guessed_number < random_number:
+                print("Too small!")
+                continue
+
+
+            elif guessed_number > random_number:
+                print("Too large!")
+                continue
+
+
+            else:
+                print("Just right!")
+                exit()
+
+
+        except ValueError:
+            continue
+
+
+main()
