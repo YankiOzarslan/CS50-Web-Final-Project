@@ -2,26 +2,22 @@ import sys
 import requests
 
 def main():
-    # Komut satırı argümanı kontrolü
     if len(sys.argv) != 2:
-        sys.exit("Missing command line argument")
-
-    # Argümanı sayıya çevir
+        sys.exit("Missing command-line argument")
     try:
-        amount = float(sys.argv[1])
+        bitcoins = float(sys.argv[1])
     except ValueError:
-        sys.exit("Command line argument is not a number")
-
-    # CoinDesk API'den veri al
+        sys.exit("Command-line argument is not a number")
     try:
+        # Get Bitcoin price from CoinDesk
         response = requests.get("https://api.coindesk.com/v1/bpi/currentprice.json")
         response.raise_for_status()
         data = response.json()
-        rate = data["bpi"]["USD"]["rate_float"]
-        total = amount * rate
+        price = data["bpi"]["USD"]["rate_float"]
+        total = bitcoins * price
         print(f"${total:,.4f}")
     except requests.RequestException:
-        sys.exit("Error fetching data")
+        sys.exit("Request failed")
 
 if __name__ == "__main__":
     main()
