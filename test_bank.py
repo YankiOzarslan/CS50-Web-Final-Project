@@ -1,28 +1,30 @@
-def main():
-    # Kullanıcıdan selamlamayı al
-    greeting = input("Greeting: ")
+# bank.py dosyasındaki value fonksiyonunu import ediyoruz
+from bank import value
 
-    # Hesaplanan cezayı (fee) yazdır
-    print(f"${value(greeting)}")
+# 1. Kural: "Hello" ile başlayanlar (0 $)
+def test_zero_fee():
+    # Tam "Hello"
+    assert value("Hello") == 0
+    # Boşluklu "Hello"
+    assert value(" Hello ") == 0
+    # Küçük harf
+    assert value("hello") == 0
+    # Cümle içinde
+    assert value("Hello, World!") == 0
 
+# 2. Kural: 'H' ile başlayanlar ama "Hello" olmayanlar (20 $)
+def test_twenty_fee():
+    # Sadece 'H' ile başlayanlar
+    assert value("Hi") == 20
+    assert value("Howdy") == 20
+    # Küçük harf ve boşluk
+    assert value(" how are you ") == 20
 
-def value(greeting):
-    # Selamlama metnini temizle: baştaki ve sondaki boşlukları kaldır ve tüm harfleri küçült
-    cleaned_greeting = greeting.strip().lower()
-
-    # Kural 1: "hello" ile başlıyorsa 0 $
-    if cleaned_greeting.startswith("hello"):
-        return 0
-
-    # Kural 2: 'h' ile başlıyorsa ancak "hello" ile başlamıyorsa 20 $
-    # (startswith("hello") zaten kontrol edildiği için, sadece 'h' ile başlayıp başlamadığına bakmak yeterli)
-    elif cleaned_greeting.startswith("h"):
-        return 20
-
-    # Kural 3: Diğer tüm durumlar 100 $
-    else:
-        return 100
-
-
-if __name__ == "__main__":
-    main()
+# 3. Kural: Diğer her şey (100 $)
+def test_hundred_fee():
+    # Başka harfle başlayanlar
+    assert value("Good Morning") == 100
+    # Rakamla başlayanlar
+    assert value("123") == 100
+    # Boşlukla başlayan ama 'h' içermeyenler
+    assert value(" what's up ") == 100
