@@ -1,58 +1,38 @@
-def main():
-    plate = input("Plate: ")
-    if is_valid(plate):
-        print("Valid")
-    else:
-        print("Invalid")
+from plates import is_valid
 
+# 1. Kural: Uzunluk (2 ile 6 arası)
+def test_length():
+    # Geçersiz (Çok kısa)
+    assert is_valid("A") == False
+    # Geçersiz (Çok uzun)
+    assert is_valid("AAAAAAAA") == False
+    # Geçerli (Sınırlar)
+    assert is_valid("AA") == True
+    assert is_valid("AAAAAA") == True
 
-def is_valid(s):
-    # 1. Kural: Uzunluk (2-6 karakter arası)
-    if not (2 <= len(s) <= 6):
-        return False
+# 2. Kural: İlk iki harf olmalı
+def test_starting_letters():
+    # Geçersiz (Sayı ile başlıyor)
+    assert is_valid("1A") == False
+    assert is_valid("12") == False
+    # Geçersiz (Özel karakter ile başlıyor)
+    assert is_valid(".A") == False
+    # Geçerli
+    assert is_valid("CS") == True
 
-    # 2. Kural: İlk iki karakter harf olmalı
-    # Python'da [0:2] dilimi ilk iki karakteri verir. isalpha() sadece harf mi diye kontrol eder.
-    if not s[0:2].isalpha():
-        return False
+# 3, 4, 5. Kural: Sayıların konumu (Ortada sayı, ilk sayı 0)
+def test_number_placement():
+    # Geçersiz (Sayıdan sonra harf geliyor - Ortada sayı)
+    assert is_valid("AAA22A") == False
+    # Geçersiz (İlk sayı 0)
+    assert is_valid("CS05") == False
+    # Geçerli (Sayılar sonda ve ilk sayı 0 değil)
+    assert is_valid("HICCS2") == True
+    assert is_valid("AAA222") == True
 
-    # Kural 3, 4 ve 5'i (Sayıların Konumu ve İlk Sayının Sıfır Olmaması) tek bir döngüde kontrol et
-    # İki durum takip edilmeli: Sayıların başladığı yer ve ilk sayının sıfır olup olmadığı.
-
-    # Sayıların başladığı indeksi tutar. Başlangıçta None (Henüz sayı görmedik)
-    first_digit_index = None
-
-    for i in range(len(s)):
-        char = s[i]
-
-        # Kural 6: Geçerli karakterler (Harf veya Sayı)
-        if not char.isalnum():
-            # Noktalama işareti veya özel karakter içeriyorsa geçersiz
-            return False
-
-        if char.isdigit():
-            # Sayı görüldüğünde
-            if first_digit_index is None:
-                # Eğer ilk kez sayı görüyorsak, bu indeksi kaydet
-                first_digit_index = i
-
-                # Kural 5: İlk sayı '0' olamaz
-                if char == '0':
-                    return False
-
-            # Sayı görmeye devam ediyoruz, sorun yok.
-
-        elif char.isalpha():
-            # Harf görüldüğünde
-            if first_digit_index is not None:
-                # Kural 4: Sayıdan sonra harf gelirse (plakanın ortasında sayı var) geçersiz
-                return False
-
-    # Tüm döngüyü hatasız geçtiyse, plaka geçerlidir.
-    # Kural 3: Sayılar sadece sonda kullanılabilir kuralı, Kural 4 ile zaten kontrol edilmiş oldu.
-
-    return True
-
-
-if __name__ == "__main__":
-    main()
+# 6. Kural: Geçersiz karakterler
+def test_special_characters():
+    # Geçersiz (Noktalama işareti)
+    assert is_valid("CS50.") == False
+    # Geçersiz (Boşluk)
+    assert is_valid("CS 50") == False
