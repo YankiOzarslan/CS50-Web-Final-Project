@@ -1,72 +1,52 @@
-def main():
-    # Program, geçerli bir girdi alana kadar döngüye devam eder.
-    while True:
-        try:
-            # Kullanıcıdan kesir formatında yakıt miktarını al
-            fuel_input = input("Fraction: ")
+import pytest
+from fuel import convert, gauge
 
-            # Hesaplama fonksiyonunu çağır
-            percentage = convert(fuel_input)
+# ----------------- Testler: convert(fraction) -----------------
 
-            # Çıktı fonksiyonunu çağır ve döngüden çık
-            print(gauge(percentage))
-            break
+# Geçerli kesirler
+def test_convert_valid():
+    # Tam yüzde değerleri
+    assert convert("1/4") == 25
+    assert convert("3/4") == 75
+    # Yuvarlama gerektiren değerler (Örn: 1/3 ~ 33%)
+    assert convert("1/3") == 33
+    # 0 ve 100 sınırları
+    assert convert("0/100") == 0
+    assert convert("100/100") == 100
 
-        # Geçersiz kesir formatı (örn: 1/2/3, sadece 10, vb.)
-        except ValueError:
-            pass
-        # Y'nin 0 olduğu durumlar (ZeroDivisionError)
-        except ZeroDivisionError:
-            pass
-        # X > Y olduğu durumlar (custom hata)
-        except AssertionError:
-            pass
+# ZeroDivisionError (Y=0)
+def test_convert_zero_division():
+    with pytest.raises(ZeroDivisionError):
+        convert("1/0")
 
+# ValueError (X veya Y tam sayı değil veya X/Y formatında değil)
+def test_convert_value_error():
+    # Tam sayı olmayan girdi
+    with pytest.raises(ValueError):
+        convert("3/4.5")
+    # Yanlış format (iki sayı ayrılmamış)
+    with pytest.raises(ValueError):
+        convert("cat")
 
-def convert(fraction):
-    """
-    X/Y formatındaki kesiri alır, yüzdeye çevirir ve hata kontrolü yapar.
-    """
+# X > Y durumu (AssertionError kullanıldıysa)
+def test_convert_x_greater_than_y():
+    # Eğer fuel.py'de X > Y için AssertionError fırlatılıyorsa
+    with pytest.raises(AssertionError):
+        convert("6/5")
 
-    # Kesiri '/' işaretinden bölerek X ve Y'yi al
-    X_str, Y_str = fraction.split("/")
+# ----------------- Testler: gauge(percentage) -----------------
 
-    # X ve Y'yi tam sayıya çevir
-    X = int(X_str)
-    Y = int(Y_str)
+# E ve F sınırları
+def test_gauge_ef_limits():
+    # E (<= 1)
+    assert gauge(0) == "E"
+    assert gauge(1) == "E"
+    # F (>= 99)
+    assert gauge(99) == "F"
+    assert gauge(100) == "F"
 
-    # Hata Kontrolü 1: Y 0 olamaz
-    if Y == 0:
-        raise ZeroDivisionError
-
-    # Hata Kontrolü 2: X, Y'den büyük olamaz (X <= Y olmalı)
-    if X > Y:
-        # X > Y durumunda bir AssertionError fırlatırız (Custom hata yönetimi için)
-        raise AssertionError
-
-    # Yüzdeyi hesapla ve en yakın tam sayıya yuvarla
-    percentage = round((X / Y) * 100)
-
-    return percentage
-
-
-def gauge(percentage):
-    """
-    Hesaplanan yüzdeye göre E, F veya yüzdelik değeri döndürür.
-    """
-
-    # Kural 1: E (Empty / Boş)
-    if percentage <= 1:
-        return "E"
-
-    # Kural 2: F (Full / Dolu)
-    elif percentage >= 99:
-        return "F"
-
-    # Kural 3: Yüzdelik değer
-    else:
-        return f"{percentage}%"
-
-
-if __name__ == "__main__":
-    main()
+# Yüzdelik değerler
+def test_gauge_percentages():
+    assert gauge(25) == "25%"
+    assert gauge(50) == "50%"
+    assert gauge(98) == "98%"
