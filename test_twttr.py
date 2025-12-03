@@ -1,30 +1,17 @@
-def main():
-    # Kullanıcıdan metin girişi al
-    text = input("Input: ")
+from twttr import shorten
 
-    # shorten fonksiyonunu çağırarak sesli harfleri kaldır
-    short_text = shorten(text)
+# Büyük ve küçük harfli seslileri kaldırır
+def test_vowels_case_insensitivity():
+    assert shorten("Twitter") == "Twttr"
+    assert shorten("AEIOUaeiou") == ""
 
-    # Sonucu ekrana yazdır
-    print(f"Output: {short_text}")
+# Sayıları korur
+def test_numbers_preserved():
+    assert shorten("CS50") == "CS50"
+    assert shorten("12345") == "12345"
 
-def shorten(word):
-    # Sesli harfleri içeren bir liste tanımla
-    vowels = ['a', 'e', 'i', 'o', 'u']
+# Noktalama ve boşlukları korur
+def test_punctuation_and_spaces():
+    assert shorten("What is CS50?") == "Wht s CS50?"
 
-    # Yeni, sesli harflerin çıkarıldığı metni tutacak boş bir dize
-    new_word = ""
-
-    # Metindeki her karakteri tek tek kontrol et
-    for char in word:
-        # Karakterin küçük harf hali (örneğin 'A' -> 'a') sesli harfler listesinde DEĞİLSE
-        if char.lower() not in vowels:
-            # Karakteri yeni dizeye ekle
-            new_word += char
-
-    # Sesli harfleri çıkarılmış dizeyi döndür
-    return new_word
-
-# Programın çalışması main fonksiyonu ile başlar
-if __name__ == "__main__":
-    main()
+# Tüm test fonksiyonlarınızın başında mutlaka 'test_' olmasına dikkat edin.
