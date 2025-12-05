@@ -1,22 +1,35 @@
-# Örnek: main fonksiyonunuzun sadece hata durumlarında çıkış yaptığından emin olun
+from PIL import Image, ImageOps
+import sys
+import os
+
 
 def main():
-    # 1. Başarısız argüman kontrolü -> sys.exit()
-    if len(sys.argv) != 3:
-        sys.exit("Usage: ...")
+    if len(sys.argv) < 3:
+        sys.exit("Too few command-line arguments")
+    elif len(sys.argv) > 3:
+        sys.exit("Too many command-line arguments")
+    else:
+        format = [".jpg", ".jpeg", ".png"]
+        inp = os.path.splitext(sys.argv[1])
+        outp = os.path.splitext(sys.argv[2])
+        if outp[1].lower() not in format:
+            sys.exit("Invalid output")
+        elif inp[1].lower() != outp[1].lower():
+            sys.exit("Input and output have different extensions")
+        else:
+            edit_photo(sys.argv[1], sys.argv[2])
 
-    # ... Uzantı Kontrolü (Hata durumunda sys.exit()) ...
 
-    # 2. İşleme Bloğu
+def edit_photo(input, output):
     try:
-        process_image(sys.argv[1], sys.argv[2])
+        shirt = Image.open("shirt.png")
+        with Image.open(input) as input:
+            input_cropped = ImageOps.fit(input, shirt.size)
+            input_cropped.paste(shirt, mask = shirt)
+            input_cropped.save(output)
     except FileNotFoundError:
-        # Hata durumunda sys.exit()
-        sys.exit("Input file not found")
-    except Exception:
-        # Hata durumunda sys.exit()
-        sys.exit("Processing error")
+        sys.exit(f"Input does not exist")
 
-# main fonksiyonu buraya geldiğinde, tüm işlemler başarılıdır ve program normal sonlanır (Exit Code 0).
+
 if __name__ == "__main__":
     main()
