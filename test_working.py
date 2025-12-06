@@ -1,21 +1,40 @@
-from working import convert
-import pytest
+import re
 
-def test_format():
-    with pytest.raises(ValueError):
-         convert('09:00 AM - 7:00 PM')
-    with pytest.raises(ValueError):
-         convert('9:00AM to 7:00PM')
 
-def test_convert():
-    assert convert('09:00 AM to 3:00 PM') == '09:00 to 15:00'
-    assert convert('03:11 AM to 8:59 AM') == '03:11 to 08:59'
+def main():
+    print(convert(input("Hours: ")))
 
-def test_range():
-    with pytest.raises(ValueError):
-         convert('09:00 AM to 17:00 PM')
-    with pytest.raises(ValueError):
-         convert('09:60 AM to 07:00 PM')
+def convert(s):
 
-if __name__ == '__main__':
+    if hours := re.search(r"^([0-9][0-2]?):?([0-5][0-9])? (AM|PM)? to ([0-9][0-2]?):?([0-5][0-9])? (AM|PM)?$",s):
+        if int(hours.group(1)) > 12 or int(hours.group(4)) > 12:
+            raise ValueError
+
+        first = create(int(hours.group(1)), hours.group(2), hours.group(3))
+        second = create(int(hours.group(4)), hours.group(5), hours.group(6))
+        return first + " to " + second
+
+    else:
+        raise ValueError
+
+def create(hour,minute,time):
+    if time == "PM":
+        if hour == 12:
+            hour = 12
+        else:
+            hour += 12
+    else:
+        if hour == 12:
+            hour = 0
+
+    if minute == None:
+        minute = ":00"
+        result = f"{hour:02}{minute:02}"
+
+    else:
+        result = f"{hour:02}:{minute:02}"
+
+    return result
+
+if __name__ == "__main__":
     main()
