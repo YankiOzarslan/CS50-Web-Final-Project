@@ -1,70 +1,40 @@
 import re
-import sys
 
 
 def main():
-    try:
-        print(convert(input("Hours: ")))
-    except ValueError:
-        exit('ValueError')
-
-
+    print(convert(input("Hours: ")))
 
 def convert(s):
-    # re
-    time_result = re.search(r"(\d+)(?::(\d+))? (AM|PM) to (\d+)(?::(\d+))? (AM|PM)",s)
 
-    if time_result:
-        # get groups into temp
-        temp = list(time_result.groups())
-
-        time_12=[]
-        # assign group into list 'time_12'
-        for t in temp:
-            if t == None:
-                time_12.append('00')
-            else:
-                time_12.append(t)
-
-        # check if hours are valid
-        if int(time_12[0])<0 or int(time_12[0])>12:
-            raise ValueError
-        elif int(time_12[3])<0 or int(time_12[3])>12:
+    if hours := re.search(r"^([0-9][0-2]?):?([0-5][0-9])? (AM|PM)? to ([0-9][0-2]?):?([0-5][0-9])? (AM|PM)?$",s):
+        if int(hours.group(1)) > 12 or int(hours.group(4)) > 12:
             raise ValueError
 
-        # check if hours are valid
-        if int(time_12[1])<0 or int(time_12[1])>59:
-            raise ValueError
-        elif int(time_12[4])<0 or int(time_12[4])>59:
-            raise ValueError
-
-
-        # update to 24 hour
-
-        # if AM
-        if time_12[2] == 'AM' and str(time_12[0]) == '12':
-            time_12[0]='00'
-        if time_12[5] == 'AM' and str(time_12[3]) == '12':
-            time_12[3] = '00'
-
-        # if PM
-        if time_12[2] == 'PM' and str(time_12[0]) != '12':
-            time_12[0]=int(time_12[0])+12
-        if time_12[5] == 'PM' and str(time_12[3]) != '12':
-            time_12[3]=int(time_12[3])+12
-
-        # assign updated time_12 into a list
-        time_24=[time_12[0],time_12[1],time_12[3],time_12[4]]
-
-
-
-        # format 24 hour time and return
-        time=f'{str(time_24[0]).zfill(2)}:{str(time_24[1]).zfill(2)} to {str(time_24[2]).zfill(2)}:{str(time_24[3]).zfill(2)}'
-        return time
+        first = create(int(hours.group(1)), hours.group(2), hours.group(3))
+        second = create(int(hours.group(4)), hours.group(5), hours.group(6))
+        return first + " to " + second
 
     else:
         raise ValueError
 
+def create(hour,minute,time):
+    if time == "PM":
+        if hour == 12:
+            hour = 12
+        else:
+            hour += 12
+    else:
+        if hour == 12:
+            hour = 0
+
+    if minute == None:
+        minute = ":00"
+        result = f"{hour:02}{minute:02}"
+
+    else:
+        result = f"{hour:02}:{minute:02}"
+
+    return result
 
 if __name__ == "__main__":
     main()
