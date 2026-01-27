@@ -1,0 +1,66 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1 style="color: #dc3545; font-weight: 800; margin-bottom: 20px;">{{ username }}</h1>
+
+        <div class="row d-flex justify-content-center text-center mb-4" style="background: #262626; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+            <div class="col-4">
+                <h3 style="font-size: 1.2rem; color: #888;">Followers</h3>
+                <h2 style="color: #007bff; font-weight: bold;">{{ followers_count }}</h2>
+            </div>
+            <div class="col-4">
+                <h3 style="font-size: 1.2rem; color: #888;">Following</h3>
+                <h2 style="color: #007bff; font-weight: bold;">{{ following_count }}</h2>
+            </div>
+
+            <div class="col-12 mt-3">
+                {% if user.is_authenticated %}
+                    {% if user.id != user_profile.id %}
+                        {% if isFollowing %}
+                            <form action="{% url 'unfollow' %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" value="{{ username }}" name="userfollow" />
+                                <input class="btn btn-outline-danger" type="submit" value="Unfollow" style="border-radius: 20px; padding: 8px 25px;" />
+                            </form>
+                        {% else %}
+                            <form action="{% url 'follow' %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" value="{{ username }}" name="userfollow" />
+                                <input class="btn btn-primary" type="submit" value="Follow" style="border-radius: 20px; padding: 8px 25px; background-color: #007bff;" />
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="all-posts">
+        {% for post in posts_of_the_page %}
+            <div class="post">
+                <h5 class="username">
+                    <a href="{% url 'profile' user_id=post.user.id %}" style="color: #dc3545; text-decoration: none;">@{{ post.user }}</a>
+                </h5>
+                <p class="content" style="color: #eeeeee;">{{ post.content }}</p>
+                <p class="date" style="color: #777; font-size: 0.8rem;">{{ post.timestamp }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination d-flex justify-content-center">
+            {% if posts_of_the_page.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ posts_of_the_page.previous_page_number }}" style="background: #262626; color: #007bff; border-color: #444;">Previous</a>
+                </li>
+            {% endif %}
+
+            {% if posts_of_the_page.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ posts_of_the_page.next_page_number }}" style="background: #262626; color: #007bff; border-color: #444;">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}
